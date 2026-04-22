@@ -2,7 +2,7 @@
 
 Automatic folder sync to USB drives on plug-in — Windows only.
 
-When you plug in a USB drive, a popup appears immediately and lets you choose to sync in **Mirror** or **Compressed** mode. No silent background sync — you're always in control.
+When you plug in a USB drive, a popup appears immediately and lets you choose to sync in **Mirror** or **Compressed** mode.
 
 ---
 
@@ -11,9 +11,9 @@ When you plug in a USB drive, a popup appears immediately and lets you choose to
 | Feature | Detail |
 |---|---|
 | **UUID-based device detection** | Each USB drive is identified by its hardware serial, not its drive letter |
-| **Mirror mode** | Exact copy — timestamp-based incremental, deletes orphans, atomic writes |
-| **Compressed mode** | Ultra-compressed `.zip` (ZIP_DEFLATED level 9), atomically replaces the old archive |
-| **GUI popup** | Dark-themed Tkinter dialog appears on every plug-in; mode is editable |
+| **Mirror mode** | Exact copy timestamp-based incremental, deletes orphans, atomic writes |
+| **Compressed mode** | Ultra-compressed, replaces the old archive |
+| **GUI popup** | Dark-themed Tkinter dialog appears on every plug-in |
 | **Live log strip** | All sync output streams to the in-app console and the on-drive log file |
 | **Windows toast notifications** | Start / finish / error notifications |
 | **Safe edge-case handling** | Unplug mid-sync, locked files, no space, partial writes |
@@ -31,15 +31,7 @@ When you plug in a USB drive, a popup appears immediately and lets you choose to
 ## Installation
 
 ```bash
-pip install usb-mirror-sync
-# Optional: faster device detection via WMI
-pip install usb-mirror-sync[wmi]
-```
-
-Or install from source:
-
-```bash
-git clone <repo-url>
+git clone <https://github.com/Maximterest/usb-mirror-sync>
 cd usb-mirror-sync
 pip install -e .
 ```
@@ -48,30 +40,38 @@ pip install -e .
 
 ## Configuration
 
-Copy `config.yaml` to the project root (or set `USB_MIRROR_CONFIG` environment variable to its path).
+Copy `config.yaml` to the project root.
 
 ```yaml
 sync_paths:
   - "N:\\PHOTOS"
-  - "N:\\TEST"
 
 devices:
-  "YOUR-DEVICE-UUID":
+  "WX42D11D1L6L":
     mode: mirror
-  "ANOTHER-UUID":
+  "071600411514":
     mode: compressed
 
 mirror:
   exclude_files:
     - "Thumbs.db"
     - "*.tmp"
+    - "*.log"
   exclude_folders:
     - ".git"
     - "__pycache__"
+    - "$RECYCLE.BIN"
+    - "_ Lightroom _"
+    - "120515 - Classe Verte"
+    - "120623 - Viesly"
+    - "120716 - Maroc"
+    - "120718 - Viesly"
+    - "251123 - Birthday"
+    - "251229 - Annecy"
 
 compressed:
-  compression_level: 9          # 0–9
-  archive_name: "backup_{uuid}.zip"
+  compression_level: 9
+  archive_name: "backup_{uuid}.7z"
 
 log:
   path: "_logs/sync.log"
@@ -85,8 +85,6 @@ Open PowerShell and run:
 ```powershell
 wmic diskdrive get Name, SerialNumber
 ```
-
-Or plug in the drive and check the log — the UUID is printed on detection.
 
 ---
 
@@ -105,7 +103,7 @@ usb-mirror-sync
 ```bash
 python -m usb_mirror_sync.autostart install
 python -m usb_mirror_sync.autostart status
-python -m usb_mirror_sync.autostart remove
+python -m usb_mirror_sync.autostart run
 ```
 
 ---
@@ -116,7 +114,7 @@ python -m usb_mirror_sync.autostart remove
 [Windows USB plug-in event]
          │
          ▼
-[DeviceWatcher — WMI or polling]
+[DeviceWatcher WMI or polling]
          │  drive_letter, UUID, label
          ▼
 [SyncDialog popup]
@@ -129,7 +127,7 @@ python -m usb_mirror_sync.autostart remove
    ├── Mirror:     MirrorSyncer
    │       incremental copy → delete orphans → atomic writes
    └── Compressed: CompressedSyncer
-           build .zip to .~tmp → replace old archive
+           build .7z to .~tmp → replace old archive
          │
          ▼
 [Notifications + on-drive log]
@@ -147,28 +145,6 @@ python -m usb_mirror_sync.autostart remove
 | No space (compressed) | Abort before deleting old archive, toast notification |
 | Partial file write | Atomic writes: `.~tmp` → rename; old file never touched until new is ready |
 | Source folder missing | Warning log, folder skipped, sync continues for others |
-
----
-
-## Project structure
-
-```
-usb-mirror-sync/
-├── config.yaml                  ← your configuration
-├── pyproject.toml
-└── usb_mirror_sync/
-    ├── __init__.py
-    ├── __main__.py              ← python -m usb_mirror_sync
-    ├── autostart.py             ← Task Scheduler registration
-    ├── config_loader.py         ← YAML → typed dataclasses
-    ├── compressed_sync.py       ← ZIP engine
-    ├── device_watcher.py        ← WMI / polling USB detection
-    ├── gui.py                   ← Tkinter dark-theme popup
-    ├── mirror_sync.py           ← incremental mirror engine
-    ├── notifier.py              ← Windows toast notifications
-    ├── sync_logger.py           ← rotating log on USB drive
-    └── sync_runner.py           ← orchestrates a sync session
-```
 
 ---
 
