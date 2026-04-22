@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "usb-mirror-sync"
+version = "1.0.0"
+description = "Automatic folder sync to USB drives on plug-in (mirror or compressed mode)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Maximterest" }]
+requires-python = ">=3.10"
+keywords = ["usb", "sync", "backup", "mirror", "windows"]
+
+dependencies = [
+    "pyyaml>=6.0",
+    "winotify>=1.1",
+    "wmi>=1.1"
+]
+
+[project.scripts]
+usb-mirror-sync = "usb_mirror_sync.gui:launch"
+ums = "usb_mirror_sync.gui:launch"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["usb_mirror_sync*"]

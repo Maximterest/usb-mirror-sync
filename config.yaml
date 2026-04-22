@@ -1,0 +1,48 @@
+# usb-mirror-sync configuration file
+
+# Source folders to sync
+sync_paths:
+  - "N:\\PHOTOS"
+
+# Device configuration
+# Use the device UUID as the key (find it via: wmic diskdrive get Name,SerialNumber)
+# mode: mirror      → real-time clone
+# mode: compressed  → always rebuild a single archive
+devices:
+  "WX42D11D1L6L":
+    mode: mirror
+  "071600411514":
+    mode: compressed
+
+# Mirror mode options
+mirror:
+  # Files/folders to exclude (relative patterns, supports wildcards)
+  exclude_files:
+    - "Thumbs.db"
+    - "*.tmp"
+    - "*.log"
+  exclude_folders:
+    - ".git"
+    - "__pycache__"
+    - "$RECYCLE.BIN"
+    - "_ Lightroom _"
+    - "120515 - Classe Verte"
+    - "120623 - Viesly"
+    - "120716 - Maroc"
+    - "120718 - Viesly"
+    - "251123 - Birthday"
+    - "251229 - Annecy"
+
+# Compressed mode options
+compressed:
+  # Compression level: 0 (none) to 9 (maximum)
+  compression_level: 9
+  # Archive name template
+  archive_name: "backup_{uuid}.7z"
+
+# Logging
+log:
+  # Log file relative to the root of the USB device
+  path: "_logs/sync.log"
+  # Max log file size in MB before rotating
+  max_size_mb: 10
